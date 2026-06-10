@@ -2,9 +2,11 @@
 import {
   createNomadClient,
   getProductionUrl,
+  hasNomadToken,
   isPreviewMode,
-  skipLoginAsTestUser
-} from "../chunk-FKSHT4K5.js";
+  skipLoginAsTestUser,
+  trackClientEvent
+} from "../chunk-3A7EMPDJ.js";
 
 // src/react/provider.tsx
 import {
@@ -201,62 +203,111 @@ import { useState as useState4 } from "react";
 
 // src/react/ui.tsx
 import { jsx as jsx2, jsxs } from "react/jsx-runtime";
+var C = {
+  bg: "#000000",
+  surface: "#0a0a0a",
+  surface2: "#111111",
+  surface3: "#1a1a1a",
+  lineSubtle: "rgba(255,255,255,0.06)",
+  line: "rgba(255,255,255,0.10)",
+  lineStrong: "rgba(255,255,255,0.16)",
+  fg: "#ededed",
+  muted: "#a1a1a1",
+  faint: "#666666",
+  accent: "#ffffff",
+  danger: "#ee4444",
+  ok: "#22c55e"
+};
 function resolveAppearance(a) {
   return {
-    primary: a?.primaryColor ?? "#18181b",
+    primary: a?.primaryColor ?? C.accent,
     radius: a?.borderRadius ?? "8px"
   };
 }
-var font = "system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
-function Screen({ children }) {
-  return /* @__PURE__ */ jsx2(
+var font = "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+var css = `
+.nomad-auth ::placeholder{color:${C.faint};opacity:1}
+.nomad-auth .nomad-input:focus{border-color:${C.lineStrong};box-shadow:0 0 0 1px ${C.lineStrong}}
+.nomad-auth .nomad-oauth:hover:not(:disabled){background:${C.surface2};border-color:${C.lineStrong}}
+.nomad-auth .nomad-primary:hover:not(:disabled){background:#e5e5e5;border-color:#e5e5e5}
+.nomad-auth .nomad-textlink:hover{color:${C.fg}}
+.nomad-auth a.nomad-footlink:hover{text-decoration:underline}
+`;
+function Screen({
+  children,
+  background = "transparent"
+}) {
+  return /* @__PURE__ */ jsxs(
     "div",
     {
+      className: "nomad-auth",
       style: {
         minHeight: "100vh",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background: "#f4f4f5",
         padding: "24px",
-        fontFamily: font
+        fontFamily: font,
+        background
       },
-      children
+      children: [
+        /* @__PURE__ */ jsx2("style", { dangerouslySetInnerHTML: { __html: css } }),
+        children
+      ]
     }
   );
 }
-function Card({
-  children,
-  radius
-}) {
+function Card({ children }) {
   return /* @__PURE__ */ jsx2(
     "div",
     {
       style: {
         width: "100%",
-        maxWidth: "400px",
-        background: "#ffffff",
-        border: "1px solid #e4e4e7",
-        borderRadius: `calc(${radius} + 4px)`,
-        boxShadow: "0 10px 30px -12px rgba(0,0,0,0.18)",
-        padding: "32px",
+        maxWidth: "384px",
+        background: "rgba(0,0,0,0.85)",
+        border: `1px solid ${C.line}`,
+        borderRadius: "16px",
+        boxShadow: "0 25px 50px -12px rgba(0,0,0,0.6)",
+        backdropFilter: "blur(24px)",
+        WebkitBackdropFilter: "blur(24px)",
+        padding: "28px",
         boxSizing: "border-box"
       },
       children
     }
   );
 }
+function BrandMark(_props) {
+  return /* @__PURE__ */ jsx2("div", { style: { textAlign: "center" }, children: /* @__PURE__ */ jsx2(
+    "svg",
+    {
+      viewBox: "110 440 804 175",
+      width: "76",
+      height: 76 * 175 / 804,
+      style: { display: "inline-block" },
+      "aria-hidden": "true",
+      children: /* @__PURE__ */ jsx2(
+        "path",
+        {
+          d: "M128 585 C265 573 353 500 447 455 C490 434 534 434 577 455 C671 500 759 573 896 585 C736 595 643 530 555 504 C525 495 499 495 469 504 C381 530 288 595 128 585Z",
+          fill: "#E0C283"
+        }
+      )
+    }
+  ) });
+}
 function Title({ children }) {
   return /* @__PURE__ */ jsx2(
     "h1",
     {
       style: {
-        margin: "0 0 6px",
-        fontSize: "21px",
-        fontWeight: 700,
+        margin: "20px 0 0",
+        fontSize: "19px",
+        fontWeight: 600,
+        letterSpacing: "-0.02em",
         textAlign: "center",
-        letterSpacing: "-0.01em",
-        color: "#18181b"
+        color: C.fg,
+        fontFamily: font
       },
       children
     }
@@ -267,10 +318,10 @@ function Subtitle({ children }) {
     "p",
     {
       style: {
-        margin: "0 0 24px",
-        fontSize: "14px",
+        margin: "4px 0 28px",
+        fontSize: "13px",
         textAlign: "center",
-        color: "#71717a",
+        color: C.muted,
         fontFamily: font
       },
       children
@@ -284,33 +335,11 @@ function Label({ children }) {
       style: {
         display: "block",
         marginBottom: "6px",
-        fontSize: "13px",
-        fontWeight: 600,
-        color: "#3f3f46",
+        fontSize: "12px",
+        color: C.faint,
         fontFamily: font
       },
       children
-    }
-  );
-}
-function BrandMark({ name }) {
-  return /* @__PURE__ */ jsx2(
-    "div",
-    {
-      style: {
-        width: 44,
-        height: 44,
-        margin: "0 auto 16px",
-        borderRadius: "12px",
-        background: "#18181b",
-        color: "#fff",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        fontSize: 20,
-        fontWeight: 700
-      },
-      children: (name ?? "\u2022").slice(0, 1).toUpperCase()
     }
   );
 }
@@ -320,37 +349,59 @@ function Button({
   disabled,
   variant = "primary",
   primary,
-  radius,
   type = "button"
 }) {
   const base = {
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
-    gap: "8px",
+    gap: "10px",
     width: "100%",
-    padding: "12px 16px",
-    fontSize: "14px",
-    fontWeight: 600,
+    fontSize: "13px",
+    fontWeight: 500,
     fontFamily: font,
-    borderRadius: radius,
     cursor: disabled ? "default" : "pointer",
-    opacity: disabled ? 0.6 : 1,
-    border: "1px solid transparent",
-    boxSizing: "border-box"
+    opacity: disabled ? 0.5 : 1,
+    boxSizing: "border-box",
+    transition: "background .15s, border-color .15s"
   };
-  const variants = {
-    primary: { background: primary, color: "#ffffff" },
-    dark: { background: "#18181b", color: "#ffffff" },
-    outline: { background: "#ffffff", color: "#18181b", borderColor: "#e4e4e7" }
-  };
+  if (variant === "primary") {
+    return /* @__PURE__ */ jsx2(
+      "button",
+      {
+        className: "nomad-primary",
+        type,
+        onClick,
+        disabled,
+        style: {
+          ...base,
+          height: "32px",
+          padding: "0 12px",
+          borderRadius: "6px",
+          background: primary,
+          color: "#000000",
+          border: `1px solid ${primary}`
+        },
+        children
+      }
+    );
+  }
   return /* @__PURE__ */ jsx2(
     "button",
     {
+      className: "nomad-oauth",
       type,
       onClick,
       disabled,
-      style: { ...base, ...variants[variant] },
+      style: {
+        ...base,
+        height: "40px",
+        padding: "0 12px",
+        borderRadius: "8px",
+        background: "transparent",
+        color: C.fg,
+        border: `1px solid ${C.line}`
+      },
       children
     }
   );
@@ -359,6 +410,7 @@ function Input(props) {
   return /* @__PURE__ */ jsx2(
     "input",
     {
+      className: "nomad-input",
       type: props.type,
       value: props.value,
       placeholder: props.placeholder,
@@ -367,16 +419,17 @@ function Input(props) {
       onChange: (e) => props.onChange(e.target.value),
       style: {
         width: "100%",
-        padding: "11px 12px",
-        // 16px so iOS Safari doesn't auto-zoom the page on focus.
-        fontSize: "16px",
+        height: "40px",
+        padding: "0 12px",
+        fontSize: "13px",
         fontFamily: font,
-        color: "#18181b",
-        background: "#ffffff",
-        border: "1px solid #d4d4d8",
-        borderRadius: props.radius,
+        color: C.fg,
+        background: C.bg,
+        border: `1px solid ${C.lineSubtle}`,
+        borderRadius: "6px",
         outline: "none",
-        boxSizing: "border-box"
+        boxSizing: "border-box",
+        transition: "border-color .15s, box-shadow .15s"
       }
     }
   );
@@ -385,26 +438,27 @@ function Separator() {
   return /* @__PURE__ */ jsxs(
     "div",
     {
-      style: {
-        display: "flex",
-        alignItems: "center",
-        gap: "12px",
-        margin: "20px 0"
-      },
+      style: { display: "flex", alignItems: "center", gap: "12px", margin: "20px 0" },
       children: [
-        /* @__PURE__ */ jsx2("div", { style: { height: "1px", flex: 1, background: "#e4e4e7" } }),
-        /* @__PURE__ */ jsx2("span", { style: { fontSize: "12px", color: "#a1a1aa" }, children: "or" }),
-        /* @__PURE__ */ jsx2("div", { style: { height: "1px", flex: 1, background: "#e4e4e7" } })
+        /* @__PURE__ */ jsx2("div", { style: { height: "1px", flex: 1, background: C.lineSubtle } }),
+        /* @__PURE__ */ jsx2(
+          "span",
+          {
+            style: { fontSize: "11px", textTransform: "uppercase", color: C.faint },
+            children: "or"
+          }
+        ),
+        /* @__PURE__ */ jsx2("div", { style: { height: "1px", flex: 1, background: C.lineSubtle } })
       ]
     }
   );
 }
 function ErrorText({ children }) {
   if (!children) return null;
-  return /* @__PURE__ */ jsx2("p", { style: { margin: "8px 0 0", fontSize: "13px", color: "#dc2626" }, children });
+  return /* @__PURE__ */ jsx2("p", { style: { margin: "8px 0 0", fontSize: "12px", color: C.danger }, children });
 }
 function MutedLink({ href, children }) {
-  return /* @__PURE__ */ jsx2("a", { href, style: { color: "#18181b", textDecoration: "underline" }, children });
+  return /* @__PURE__ */ jsx2("a", { className: "nomad-footlink", href, style: { color: C.fg, textDecoration: "none" }, children });
 }
 function Footer({ children }) {
   return /* @__PURE__ */ jsx2(
@@ -412,9 +466,9 @@ function Footer({ children }) {
     {
       style: {
         margin: "20px 0 0",
-        fontSize: "13px",
+        fontSize: "12px",
         textAlign: "center",
-        color: "#71717a",
+        color: C.muted,
         fontFamily: font
       },
       children
@@ -422,24 +476,17 @@ function Footer({ children }) {
   );
 }
 function SecuredByNomad() {
-  return /* @__PURE__ */ jsxs(
+  return /* @__PURE__ */ jsx2(
     "p",
     {
       style: {
-        margin: "20px 0 0",
+        margin: "24px 0 0",
         textAlign: "center",
         fontSize: "11px",
-        color: "#a1a1aa",
-        fontFamily: font,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        gap: "5px"
+        color: C.faint,
+        fontFamily: font
       },
-      children: [
-        /* @__PURE__ */ jsx2("svg", { width: "11", height: "11", viewBox: "0 0 24 24", fill: "currentColor", "aria-hidden": true, children: /* @__PURE__ */ jsx2("path", { d: "M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4Zm-1 16-4-4 1.41-1.41L11 14.17l5.59-5.59L18 10l-7 7Z" }) }),
-        "Secured by Nomad"
-      ]
+      children: "Secured by Nomad"
     }
   );
 }
@@ -459,15 +506,25 @@ function CenterMessage({
   body,
   tone = "muted"
 }) {
-  const color = tone === "error" ? "#dc2626" : tone === "success" ? "#16a34a" : "#71717a";
-  return /* @__PURE__ */ jsxs("div", { style: { textAlign: "center", fontFamily: font }, children: [
-    title && /* @__PURE__ */ jsx2("h1", { style: { margin: "0 0 8px", fontSize: "18px", fontWeight: 700, color: "#18181b" }, children: title }),
+  const color = tone === "error" ? C.danger : tone === "success" ? "#22c55e" : C.muted;
+  return /* @__PURE__ */ jsxs("div", { style: { textAlign: "center", fontFamily: font, color: C.fg }, children: [
+    title && /* @__PURE__ */ jsx2("h1", { style: { margin: "0 0 8px", fontSize: "18px", fontWeight: 600, color: C.fg }, children: title }),
     /* @__PURE__ */ jsx2("p", { style: { margin: 0, fontSize: "14px", lineHeight: 1.6, color }, children: body })
   ] });
 }
 
 // src/react/two-factor-section.tsx
 import { jsx as jsx3, jsxs as jsxs2 } from "react/jsx-runtime";
+var ghostBtn = (radius) => ({
+  alignSelf: "flex-start",
+  border: `1px solid ${C.line}`,
+  borderRadius: radius,
+  padding: "8px 16px",
+  fontSize: 14,
+  cursor: "pointer",
+  background: "transparent",
+  color: C.fg
+});
 var stack = { display: "flex", flexDirection: "column", gap: "12px" };
 function TwoFactorSection({
   client,
@@ -531,13 +588,13 @@ function TwoFactorSection({
   }
   if (enabled && stage !== "backup") {
     return /* @__PURE__ */ jsxs2("div", { style: stack, children: [
-      /* @__PURE__ */ jsx3("p", { style: { margin: 0, fontSize: 14, color: "#16a34a", fontWeight: 600 }, children: "\u2713 Two-factor authentication is on." }),
+      /* @__PURE__ */ jsx3("p", { style: { margin: 0, fontSize: 14, color: C.ok, fontWeight: 600 }, children: "\u2713 Two-factor authentication is on." }),
       /* @__PURE__ */ jsx3(
         "button",
         {
           onClick: disable,
           disabled: busy,
-          style: { alignSelf: "flex-start", border: "1px solid #d4d4d8", borderRadius: radius, padding: "8px 16px", fontSize: 14, cursor: "pointer", background: "#fff" },
+          style: ghostBtn(radius),
           children: busy ? "\u2026" : "Disable 2FA"
         }
       )
@@ -545,14 +602,16 @@ function TwoFactorSection({
   }
   if (stage === "backup") {
     return /* @__PURE__ */ jsxs2("div", { style: stack, children: [
-      /* @__PURE__ */ jsx3("p", { style: { margin: 0, fontSize: 14, color: "#3f3f46" }, children: "Save these backup codes somewhere safe \u2014 each works once if you lose your device." }),
+      /* @__PURE__ */ jsx3("p", { style: { margin: 0, fontSize: 14, color: C.muted }, children: "Save these backup codes somewhere safe \u2014 each works once if you lose your device." }),
       /* @__PURE__ */ jsx3(
         "pre",
         {
           style: {
             margin: 0,
             padding: "12px",
-            background: "#f4f4f5",
+            background: C.surface2,
+            border: `1px solid ${C.lineSubtle}`,
+            color: C.fg,
             borderRadius: radius,
             fontSize: 13,
             fontFamily: "ui-monospace, monospace",
@@ -567,10 +626,10 @@ function TwoFactorSection({
   }
   if (stage === "setup") {
     return /* @__PURE__ */ jsxs2("div", { style: stack, children: [
-      /* @__PURE__ */ jsx3("p", { style: { margin: 0, fontSize: 14, color: "#3f3f46" }, children: "Scan this with Google Authenticator / Authy, then enter the 6-digit code." }),
+      /* @__PURE__ */ jsx3("p", { style: { margin: 0, fontSize: 14, color: C.muted }, children: "Scan this with Google Authenticator / Authy, then enter the 6-digit code." }),
       qr && // eslint-disable-next-line @next/next/no-img-element
       /* @__PURE__ */ jsx3("img", { src: qr, alt: "2FA QR code", width: 180, height: 180, style: { alignSelf: "center" } }),
-      /* @__PURE__ */ jsxs2("p", { style: { margin: 0, fontSize: 12, color: "#71717a", wordBreak: "break-all" }, children: [
+      /* @__PURE__ */ jsxs2("p", { style: { margin: 0, fontSize: 12, color: C.muted, wordBreak: "break-all" }, children: [
         "Or enter this key manually: ",
         /* @__PURE__ */ jsx3("code", { children: secret })
       ] }),
@@ -580,13 +639,13 @@ function TwoFactorSection({
       ] }),
       /* @__PURE__ */ jsxs2("div", { style: { display: "flex", gap: 8 }, children: [
         /* @__PURE__ */ jsx3(Button, { variant: "primary", primary, radius, disabled: busy, onClick: confirm, children: busy ? "Enabling\u2026" : "Enable 2FA" }),
-        /* @__PURE__ */ jsx3("button", { onClick: () => setStage("idle"), style: { border: "1px solid #d4d4d8", borderRadius: radius, padding: "8px 16px", fontSize: 14, cursor: "pointer", background: "#fff" }, children: "Cancel" })
+        /* @__PURE__ */ jsx3("button", { onClick: () => setStage("idle"), style: { ...ghostBtn(radius), alignSelf: "auto" }, children: "Cancel" })
       ] }),
       /* @__PURE__ */ jsx3(ErrorText, { children: error })
     ] });
   }
   return /* @__PURE__ */ jsxs2("div", { style: stack, children: [
-    /* @__PURE__ */ jsx3("p", { style: { margin: 0, fontSize: 14, color: "#3f3f46" }, children: "Add an extra layer of security with an authenticator app." }),
+    /* @__PURE__ */ jsx3("p", { style: { margin: 0, fontSize: 14, color: C.muted }, children: "Add an extra layer of security with an authenticator app." }),
     /* @__PURE__ */ jsx3(Button, { variant: "primary", primary, radius, disabled: busy, onClick: startSetup, children: busy ? "\u2026" : "Set up 2FA" }),
     /* @__PURE__ */ jsx3(ErrorText, { children: error })
   ] });
@@ -601,14 +660,14 @@ function Section({ title, children }) {
     "section",
     {
       style: {
-        background: "#fff",
-        border: "1px solid #e4e4e7",
+        background: C.surface,
+        border: `1px solid ${C.line}`,
         borderRadius: "12px",
         padding: "24px",
         fontFamily: font2
       },
       children: [
-        /* @__PURE__ */ jsx4("h2", { style: { margin: "0 0 16px", fontSize: "16px", fontWeight: 700, color: "#18181b" }, children: title }),
+        /* @__PURE__ */ jsx4("h2", { style: { margin: "0 0 16px", fontSize: "16px", fontWeight: 700, color: C.fg }, children: title }),
         children
       ]
     }
@@ -752,39 +811,39 @@ function NomadUserProfile({
         u.avatarUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           /* @__PURE__ */ jsx4("img", { src: u.avatarUrl, alt: "", width: 80, height: 80, style: { borderRadius: "50%", objectFit: "cover" } })
-        ) : /* @__PURE__ */ jsx4("div", { style: { width: 80, height: 80, borderRadius: "50%", background: "#e4e4e7", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 28, fontWeight: 700, color: "#52525b" }, children: (u.name ?? u.email).slice(0, 1).toUpperCase() }),
+        ) : /* @__PURE__ */ jsx4("div", { style: { width: 80, height: 80, borderRadius: "50%", background: C.surface3, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 28, fontWeight: 700, color: C.muted }, children: (u.name ?? u.email).slice(0, 1).toUpperCase() }),
         /* @__PURE__ */ jsx4("div", { children: avatarEdit ? /* @__PURE__ */ jsxs3("div", { style: { display: "flex", gap: "8px" }, children: [
           /* @__PURE__ */ jsx4(Input, { type: "url", value: avatarUrl, onChange: setAvatarUrl, placeholder: "https://\u2026/avatar.png", radius }),
           /* @__PURE__ */ jsx4(Button, { variant: "primary", primary, radius, disabled: busy === "avatar", onClick: saveAvatar, children: "Save" })
         ] }) : /* @__PURE__ */ jsx4("button", { onClick: () => {
           setAvatarUrl(u.avatarUrl ?? "");
           setAvatarEdit(true);
-        }, style: { background: "none", border: "none", color: "#3f3f46", textDecoration: "underline", cursor: "pointer", fontSize: 13, padding: 0 }, children: "Edit avatar" }) })
+        }, style: { background: "none", border: "none", color: C.muted, textDecoration: "underline", cursor: "pointer", fontSize: 13, padding: 0 }, children: "Edit avatar" }) })
       ] }),
-      /* @__PURE__ */ jsx4("label", { style: { fontSize: 13, fontWeight: 600, color: "#3f3f46" }, children: "Name" }),
+      /* @__PURE__ */ jsx4("label", { style: { fontSize: 13, fontWeight: 600, color: C.muted }, children: "Name" }),
       /* @__PURE__ */ jsxs3("div", { style: { display: "flex", gap: "8px", marginTop: 4 }, children: [
         /* @__PURE__ */ jsx4(Input, { type: "text", value: nameValue, onChange: (v) => setName(v), placeholder: "Your name", radius }),
         /* @__PURE__ */ jsx4(Button, { variant: "outline", primary, radius, disabled: busy === "name" || (name ?? u.name ?? "") === (u.name ?? ""), onClick: saveName, children: "Save" })
       ] }),
-      /* @__PURE__ */ jsxs3("p", { style: { margin: "16px 0 0", fontSize: 14, color: "#3f3f46" }, children: [
+      /* @__PURE__ */ jsxs3("p", { style: { margin: "16px 0 0", fontSize: 14, color: C.muted }, children: [
         u.email,
         " ",
-        /* @__PURE__ */ jsx4("span", { style: { marginLeft: 8, fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 999, background: u.emailVerified ? "#dcfce7" : "#fef9c3", color: u.emailVerified ? "#16a34a" : "#a16207" }, children: u.emailVerified ? "Verified" : "Unverified" })
+        /* @__PURE__ */ jsx4("span", { style: { marginLeft: 8, fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 999, background: u.emailVerified ? "rgba(34,197,94,0.14)" : "rgba(234,179,8,0.14)", color: u.emailVerified ? C.ok : "#eab308" }, children: u.emailVerified ? "Verified" : "Unverified" })
       ] })
     ] }),
     providers.length > 0 && /* @__PURE__ */ jsx4(Section, { title: "Connected accounts", children: /* @__PURE__ */ jsx4("div", { style: stack2, children: providers.map((p) => {
       const linked = profile.linkedAccounts.find((l) => l.provider === p);
-      return /* @__PURE__ */ jsxs3("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", border: "1px solid #f4f4f5", borderRadius: radius, padding: "12px" }, children: [
+      return /* @__PURE__ */ jsxs3("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", border: `1px solid ${C.lineSubtle}`, borderRadius: radius, padding: "12px" }, children: [
         /* @__PURE__ */ jsxs3("div", { style: { display: "flex", alignItems: "center", gap: "10px", fontSize: 14 }, children: [
           p === "github" ? /* @__PURE__ */ jsx4(GitHubIcon, {}) : /* @__PURE__ */ jsx4(GoogleIcon, {}),
           /* @__PURE__ */ jsxs3("div", { children: [
-            /* @__PURE__ */ jsx4("div", { style: { fontWeight: 600, color: "#18181b" }, children: PROVIDER_LABEL[p] }),
-            /* @__PURE__ */ jsx4("div", { style: { color: "#71717a", fontSize: 13 }, children: linked ? `${linked.providerEmail ?? linked.providerName ?? "connected"} \xB7 ${timeAgo(linked.createdAt)}` : "Not connected" })
+            /* @__PURE__ */ jsx4("div", { style: { fontWeight: 600, color: C.fg }, children: PROVIDER_LABEL[p] }),
+            /* @__PURE__ */ jsx4("div", { style: { color: C.muted, fontSize: 13 }, children: linked ? `${linked.providerEmail ?? linked.providerName ?? "connected"} \xB7 ${timeAgo(linked.createdAt)}` : "Not connected" })
           ] })
         ] }),
         linked ? /* @__PURE__ */ jsx4("button", { onClick: () => {
           if (window.confirm(`Disconnect ${PROVIDER_LABEL[p]}?`)) void unlinkProvider(p);
-        }, style: { border: "1px solid #d4d4d8", borderRadius: radius, padding: "6px 12px", fontSize: 13, cursor: "pointer", background: "#fff" }, children: "Disconnect" }) : /* @__PURE__ */ jsx4("button", { onClick: () => p === "github" ? client?.auth.signInWithGitHub() : client?.auth.signInWithGoogle(), style: { border: "1px solid #d4d4d8", borderRadius: radius, padding: "6px 12px", fontSize: 13, cursor: "pointer", background: "#fff" }, children: "Connect" })
+        }, style: { border: `1px solid ${C.line}`, borderRadius: radius, padding: "6px 12px", fontSize: 13, cursor: "pointer", background: "transparent" }, children: "Disconnect" }) : /* @__PURE__ */ jsx4("button", { onClick: () => p === "github" ? client?.auth.signInWithGitHub() : client?.auth.signInWithGoogle(), style: { border: `1px solid ${C.line}`, borderRadius: radius, padding: "6px 12px", fontSize: 13, cursor: "pointer", background: "transparent" }, children: "Connect" })
       ] }, p);
     }) }) }),
     m.emailPassword && /* @__PURE__ */ jsx4(Section, { title: u.hasPassword ? "Change password" : "Set a password", children: /* @__PURE__ */ jsxs3("div", { style: stack2, children: [
@@ -792,8 +851,8 @@ function NomadUserProfile({
       /* @__PURE__ */ jsx4(Input, { type: "password", value: pwd.next, onChange: (v) => setPwd({ ...pwd, next: v }), placeholder: "New password (min 8)", autoComplete: "new-password", radius }),
       /* @__PURE__ */ jsx4(Input, { type: "password", value: pwd.confirm, onChange: (v) => setPwd({ ...pwd, confirm: v }), placeholder: "Confirm new password", autoComplete: "new-password", radius }),
       /* @__PURE__ */ jsx4(Button, { variant: "primary", primary, radius, disabled: busy === "pwd", onClick: submitPassword, children: busy === "pwd" ? "Saving\u2026" : u.hasPassword ? "Update password" : "Set password" }),
-      /* @__PURE__ */ jsx4("p", { style: { margin: 0, fontSize: 12, color: "#a1a1aa" }, children: "Updating your password signs out all other devices." }),
-      pwdMsg && /* @__PURE__ */ jsx4("p", { style: { margin: 0, fontSize: 13, color: "#3f3f46" }, children: pwdMsg })
+      /* @__PURE__ */ jsx4("p", { style: { margin: 0, fontSize: 12, color: C.muted }, children: "Updating your password signs out all other devices." }),
+      pwdMsg && /* @__PURE__ */ jsx4("p", { style: { margin: 0, fontSize: 13, color: C.muted }, children: pwdMsg })
     ] }) }),
     m.twoFactor && /* @__PURE__ */ jsx4(Section, { title: "Two-factor authentication", children: /* @__PURE__ */ jsx4(
       TwoFactorSection,
@@ -806,13 +865,13 @@ function NomadUserProfile({
       }
     ) }),
     /* @__PURE__ */ jsx4(Section, { title: `Active sessions (${profile.sessions.length})`, children: /* @__PURE__ */ jsxs3("div", { style: stack2, children: [
-      profile.sessions.map((s) => /* @__PURE__ */ jsxs3("div", { style: { display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "12px", border: "1px solid #f4f4f5", borderRadius: radius, padding: "12px", fontSize: 13 }, children: [
+      profile.sessions.map((s) => /* @__PURE__ */ jsxs3("div", { style: { display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "12px", border: `1px solid ${C.lineSubtle}`, borderRadius: radius, padding: "12px", fontSize: 13 }, children: [
         /* @__PURE__ */ jsxs3("div", { style: { display: "flex", gap: "10px" }, children: [
           /* @__PURE__ */ jsx4("span", { style: { fontSize: 18 }, children: deviceIcon(s.deviceType) }),
           /* @__PURE__ */ jsxs3("div", { children: [
-            /* @__PURE__ */ jsx4("div", { style: { fontWeight: 600, color: "#18181b" }, children: [s.os, s.browser].filter(Boolean).join(" ") || "Unknown device" }),
-            /* @__PURE__ */ jsx4("div", { style: { color: "#71717a" }, children: [s.city, s.country].filter(Boolean).join(", ") || s.ipAddress || "" }),
-            /* @__PURE__ */ jsxs3("div", { style: { color: "#71717a" }, children: [
+            /* @__PURE__ */ jsx4("div", { style: { fontWeight: 600, color: C.fg }, children: [s.os, s.browser].filter(Boolean).join(" ") || "Unknown device" }),
+            /* @__PURE__ */ jsx4("div", { style: { color: C.muted }, children: [s.city, s.country].filter(Boolean).join(", ") || s.ipAddress || "" }),
+            /* @__PURE__ */ jsxs3("div", { style: { color: C.muted }, children: [
               "Signed in via ",
               METHOD_LABEL[s.signInMethod] ?? s.signInMethod,
               " \xB7 last active ",
@@ -820,18 +879,18 @@ function NomadUserProfile({
             ] })
           ] })
         ] }),
-        s.isCurrent ? /* @__PURE__ */ jsx4("span", { style: { fontSize: 11, fontWeight: 700, color: "#16a34a" }, children: "Current \u2713" }) : /* @__PURE__ */ jsx4("button", { onClick: () => void revoke(s.id), style: { border: `1px solid ${danger}`, color: danger, borderRadius: radius, padding: "6px 12px", fontSize: 13, cursor: "pointer", background: "#fff" }, children: "Revoke" })
+        s.isCurrent ? /* @__PURE__ */ jsx4("span", { style: { fontSize: 11, fontWeight: 700, color: C.ok }, children: "Current \u2713" }) : /* @__PURE__ */ jsx4("button", { onClick: () => void revoke(s.id), style: { border: `1px solid ${danger}`, color: danger, borderRadius: radius, padding: "6px 12px", fontSize: 13, cursor: "pointer", background: "transparent" }, children: "Revoke" })
       ] }, s.id)),
       profile.sessions.length > 1 && /* @__PURE__ */ jsx4(Button, { variant: "outline", primary, radius, disabled: busy === "others", onClick: signOutOthers, children: busy === "others" ? "Signing out\u2026" : "Sign out from all other devices" })
     ] }) }),
-    /* @__PURE__ */ jsxs3("section", { style: { background: "#fff", border: `1px solid ${danger}33`, borderRadius: "12px", padding: "24px", fontFamily: font2 }, children: [
+    /* @__PURE__ */ jsxs3("section", { style: { background: C.surface, border: `1px solid ${danger}33`, borderRadius: "12px", padding: "24px", fontFamily: font2 }, children: [
       /* @__PURE__ */ jsx4("h2", { style: { margin: "0 0 16px", fontSize: "16px", fontWeight: 700, color: danger }, children: "Danger zone" }),
       /* @__PURE__ */ jsxs3("div", { style: stack2, children: [
         /* @__PURE__ */ jsx4("button", { onClick: () => {
           if (window.confirm("Sign out from every device, including this one?")) void signOutEverywhere();
-        }, style: { alignSelf: "flex-start", border: "1px solid #d4d4d8", borderRadius: radius, padding: "8px 16px", fontSize: 14, cursor: "pointer", background: "#fff" }, children: "Sign out everywhere" }),
-        !confirmDelete ? /* @__PURE__ */ jsx4("button", { onClick: () => setConfirmDelete(true), style: { alignSelf: "flex-start", border: `1px solid ${danger}`, color: danger, borderRadius: radius, padding: "8px 16px", fontSize: 14, fontWeight: 600, cursor: "pointer", background: "#fff" }, children: "Delete account" }) : /* @__PURE__ */ jsxs3("div", { style: { ...stack2, border: `1px solid ${danger}55`, borderRadius: radius, padding: "16px", background: `${danger}08` }, children: [
-          /* @__PURE__ */ jsxs3("p", { style: { margin: 0, fontSize: 13, color: "#3f3f46" }, children: [
+        }, style: { alignSelf: "flex-start", border: `1px solid ${C.line}`, borderRadius: radius, padding: "8px 16px", fontSize: 14, cursor: "pointer", background: "transparent" }, children: "Sign out everywhere" }),
+        !confirmDelete ? /* @__PURE__ */ jsx4("button", { onClick: () => setConfirmDelete(true), style: { alignSelf: "flex-start", border: `1px solid ${danger}`, color: danger, borderRadius: radius, padding: "8px 16px", fontSize: 14, fontWeight: 600, cursor: "pointer", background: "transparent" }, children: "Delete account" }) : /* @__PURE__ */ jsxs3("div", { style: { ...stack2, border: `1px solid ${danger}55`, borderRadius: radius, padding: "16px", background: `${danger}08` }, children: [
+          /* @__PURE__ */ jsxs3("p", { style: { margin: 0, fontSize: 13, color: C.muted }, children: [
             "This cannot be undone. Type ",
             /* @__PURE__ */ jsx4("strong", { children: u.email }),
             " to confirm."
@@ -843,7 +902,7 @@ function NomadUserProfile({
             /* @__PURE__ */ jsx4("button", { onClick: () => {
               setConfirmDelete(false);
               setConfirmEmail("");
-            }, style: { border: "1px solid #d4d4d8", borderRadius: radius, padding: "8px 16px", fontSize: 14, cursor: "pointer", background: "#fff" }, children: "Cancel" })
+            }, style: { border: `1px solid ${C.line}`, borderRadius: radius, padding: "8px 16px", fontSize: 14, cursor: "pointer", background: "transparent" }, children: "Cancel" })
           ] })
         ] })
       ] })
@@ -919,22 +978,23 @@ function NomadUserButton({
             top: "calc(100% + 8px)",
             zIndex: 50,
             width: 240,
-            background: "#fff",
-            border: "1px solid #e4e4e7",
+            background: "rgba(10,10,10,0.97)",
+            border: `1px solid ${C.line}`,
+            backdropFilter: "blur(12px)",
             borderRadius: `calc(${radius} + 4px)`,
-            boxShadow: "0 12px 32px -8px rgba(0,0,0,0.22)",
+            boxShadow: "0 12px 32px -8px rgba(0,0,0,0.6)",
             overflow: "hidden"
           },
           children: [
-            /* @__PURE__ */ jsxs4("div", { style: { display: "flex", alignItems: "center", gap: 10, padding: "14px 16px", borderBottom: "1px solid #f4f4f5" }, children: [
+            /* @__PURE__ */ jsxs4("div", { style: { display: "flex", alignItems: "center", gap: 10, padding: "14px 16px", borderBottom: `1px solid ${C.lineSubtle}` }, children: [
               avatar,
               /* @__PURE__ */ jsxs4("div", { style: { minWidth: 0 }, children: [
-                user.name && /* @__PURE__ */ jsx5("div", { style: { fontSize: 14, fontWeight: 600, color: "#18181b", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, children: user.name }),
-                /* @__PURE__ */ jsx5("div", { style: { fontSize: 12, color: "#71717a", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, children: user.email })
+                user.name && /* @__PURE__ */ jsx5("div", { style: { fontSize: 14, fontWeight: 600, color: C.fg, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, children: user.name }),
+                /* @__PURE__ */ jsx5("div", { style: { fontSize: 12, color: C.muted, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, children: user.email })
               ] })
             ] }),
-            /* @__PURE__ */ jsx5("a", { href: profileUrl, style: { display: "block", padding: "10px 16px", fontSize: 14, color: "#18181b", textDecoration: "none" }, children: "Manage account" }),
-            /* @__PURE__ */ jsx5("button", { onClick: doSignOut, style: { display: "block", width: "100%", textAlign: "left", padding: "10px 16px", fontSize: 14, color: "#18181b", background: "none", border: "none", borderTop: "1px solid #f4f4f5", cursor: "pointer" }, children: "Sign out" })
+            /* @__PURE__ */ jsx5("a", { href: profileUrl, style: { display: "block", padding: "10px 16px", fontSize: 14, color: C.fg, textDecoration: "none" }, children: "Manage account" }),
+            /* @__PURE__ */ jsx5("button", { onClick: doSignOut, style: { display: "block", width: "100%", textAlign: "left", padding: "10px 16px", fontSize: 14, color: C.fg, background: "none", border: "none", borderTop: `1px solid ${C.lineSubtle}`, cursor: "pointer" }, children: "Sign out" })
           ]
         }
       )
@@ -1004,11 +1064,11 @@ function useNomadConfig(override) {
 }
 
 // src/react/sign-in.tsx
-import { useState as useState9 } from "react";
+import { useEffect as useEffect5, useState as useState9 } from "react";
 
 // src/react/magic-link-section.tsx
 import { useState as useState8 } from "react";
-import { jsx as jsx6, jsxs as jsxs5 } from "react/jsx-runtime";
+import { Fragment as Fragment2, jsx as jsx6, jsxs as jsxs5 } from "react/jsx-runtime";
 var stack3 = { display: "flex", flexDirection: "column", gap: "12px" };
 function MagicLinkSection({
   client,
@@ -1038,8 +1098,8 @@ function MagicLinkSection({
   }
   if (state === "sent") {
     return /* @__PURE__ */ jsxs5("div", { style: { textAlign: "center" }, children: [
-      /* @__PURE__ */ jsx6("p", { style: { margin: "0 0 4px", fontSize: "14px", fontWeight: 600, color: "#16a34a" }, children: "\u2713 Check your inbox" }),
-      /* @__PURE__ */ jsxs5("p", { style: { margin: "0 0 16px", fontSize: "13px", lineHeight: 1.6, color: "#71717a" }, children: [
+      /* @__PURE__ */ jsx6("p", { style: { margin: "0 0 4px", fontSize: "14px", fontWeight: 600, color: "#22c55e" }, children: "\u2713 Check your inbox" }),
+      /* @__PURE__ */ jsxs5("p", { style: { margin: "0 0 16px", fontSize: "13px", lineHeight: 1.6, color: "#a1a1a1" }, children: [
         "We sent a magic link to ",
         /* @__PURE__ */ jsx6("strong", { children: email }),
         ". Click it to sign in."
@@ -1064,11 +1124,67 @@ function MagicLinkSection({
     state === "error" && /* @__PURE__ */ jsx6(ErrorText, { children: error })
   ] });
 }
+function MagicLinkInlineLink({
+  client,
+  email,
+  redirectTo
+}) {
+  const [state, setState] = useState8("idle");
+  const [error, setError] = useState8("");
+  const target = redirectTo ?? (typeof window !== "undefined" ? window.location.origin + "/oauth-callback" : void 0);
+  async function send() {
+    if (!client) return;
+    if (!/^\S+@\S+\.\S+$/.test(email)) {
+      setError("Enter your email above first.");
+      setState("error");
+      return;
+    }
+    setState("sending");
+    setError("");
+    try {
+      await client.auth.signInWithMagicLink({ email, redirectTo: target });
+      setState("sent");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not send the link.");
+      setState("error");
+    }
+  }
+  if (state === "sent") {
+    return /* @__PURE__ */ jsxs5("p", { style: { margin: "12px 0 0", textAlign: "center", fontSize: "13px", color: "#22c55e" }, children: [
+      "\u2713 Magic link sent to ",
+      email
+    ] });
+  }
+  return /* @__PURE__ */ jsxs5(Fragment2, { children: [
+    /* @__PURE__ */ jsx6(
+      "button",
+      {
+        type: "button",
+        className: "nomad-textlink",
+        onClick: () => void send(),
+        disabled: state === "sending",
+        style: {
+          margin: "12px 0 0",
+          width: "100%",
+          background: "none",
+          border: "none",
+          padding: 0,
+          fontSize: "13px",
+          color: "#a1a1a1",
+          textAlign: "center",
+          cursor: state === "sending" ? "default" : "pointer"
+        },
+        children: state === "sending" ? "Sending\u2026" : "Email me a magic sign-in link instead"
+      }
+    ),
+    state === "error" && /* @__PURE__ */ jsx6(ErrorText, { children: error })
+  ] });
+}
 
 // src/react/sign-in.tsx
-import { jsx as jsx7, jsxs as jsxs6 } from "react/jsx-runtime";
-var stack4 = { display: "flex", flexDirection: "column", gap: "14px" };
-var fieldGap = { display: "flex", flexDirection: "column", gap: "12px" };
+import { Fragment as Fragment3, jsx as jsx7, jsxs as jsxs6 } from "react/jsx-runtime";
+var stack4 = { display: "flex", flexDirection: "column", gap: "12px" };
+var fieldGap = { display: "flex", flexDirection: "column", gap: "8px" };
 function NomadSignIn({
   projectId,
   baseUrl,
@@ -1077,9 +1193,22 @@ function NomadSignIn({
   appearance
 }) {
   const override = { projectId, baseUrl };
-  const { client, error: clientError } = useNomadClient(override);
+  const {
+    client,
+    projectId: resolvedProjectId,
+    baseUrl: resolvedBaseUrl,
+    error: clientError
+  } = useNomadClient(override);
   const { methods, projectName, loading, error: configError } = useNomadConfig(override);
   const { primary, radius } = resolveAppearance(appearance);
+  useEffect5(() => {
+    if (resolvedProjectId)
+      trackClientEvent({
+        projectId: resolvedProjectId,
+        baseUrl: resolvedBaseUrl,
+        type: "signin_viewed"
+      });
+  }, [resolvedProjectId, resolvedBaseUrl]);
   const [email, setEmail] = useState9("");
   const [password, setPassword] = useState9("");
   const [busy, setBusy] = useState9(null);
@@ -1153,7 +1282,7 @@ function NomadSignIn({
         ] }),
         /* @__PURE__ */ jsx7(Button, { type: "submit", variant: "primary", primary, radius, disabled: busy === "2fa", children: busy === "2fa" ? "Verifying\u2026" : "Verify" }),
         /* @__PURE__ */ jsx7(ErrorText, { children: formError }),
-        /* @__PURE__ */ jsx7("p", { style: { margin: 0, fontSize: 12, textAlign: "center", color: "#a1a1aa" }, children: "You can also enter one of your backup codes." })
+        /* @__PURE__ */ jsx7("p", { style: { margin: 0, fontSize: 12, textAlign: "center", color: "#a1a1a1" }, children: "You can also enter one of your backup codes." })
       ] }),
       /* @__PURE__ */ jsx7(SecuredByNomad, {})
     ] }) });
@@ -1167,36 +1296,37 @@ function NomadSignIn({
     ] }),
     /* @__PURE__ */ jsx7(Subtitle, { children: "Welcome back! Please sign in to continue" }),
     showOAuth && /* @__PURE__ */ jsxs6("div", { style: fieldGap, children: [
-      methods.github && /* @__PURE__ */ jsxs6(Button, { variant: "dark", radius, primary, disabled: busy !== null, onClick: () => {
-        setBusy("github");
-        client?.auth.signInWithGitHub();
-      }, children: [
-        /* @__PURE__ */ jsx7(GitHubIcon, {}),
-        " Continue with GitHub"
-      ] }),
       methods.google && /* @__PURE__ */ jsxs6(Button, { variant: "outline", radius, primary, disabled: busy !== null, onClick: () => {
         setBusy("google");
         client?.auth.signInWithGoogle();
       }, children: [
         /* @__PURE__ */ jsx7(GoogleIcon, {}),
         " Continue with Google"
+      ] }),
+      methods.github && /* @__PURE__ */ jsxs6(Button, { variant: "outline", radius, primary, disabled: busy !== null, onClick: () => {
+        setBusy("github");
+        client?.auth.signInWithGitHub();
+      }, children: [
+        /* @__PURE__ */ jsx7(GitHubIcon, {}),
+        " Continue with GitHub"
       ] })
     ] }),
-    showOAuth && (methods.magicLinks || methods.emailPassword) && /* @__PURE__ */ jsx7(Separator, {}),
-    methods.magicLinks && /* @__PURE__ */ jsx7(MagicLinkSection, { client, primary, radius }),
-    methods.magicLinks && methods.emailPassword && /* @__PURE__ */ jsx7(Separator, {}),
-    methods.emailPassword && /* @__PURE__ */ jsxs6("form", { onSubmit, style: stack4, children: [
-      /* @__PURE__ */ jsxs6("div", { children: [
-        /* @__PURE__ */ jsx7(Label, { children: "Email address" }),
-        /* @__PURE__ */ jsx7(Input, { type: "email", value: email, onChange: setEmail, placeholder: "you@example.com", autoComplete: "email", radius, disabled: busy !== null })
+    showOAuth && (methods.emailPassword || methods.magicLinks) && /* @__PURE__ */ jsx7(Separator, {}),
+    methods.emailPassword ? /* @__PURE__ */ jsxs6(Fragment3, { children: [
+      /* @__PURE__ */ jsxs6("form", { onSubmit, style: stack4, children: [
+        /* @__PURE__ */ jsxs6("div", { children: [
+          /* @__PURE__ */ jsx7(Label, { children: "Email address" }),
+          /* @__PURE__ */ jsx7(Input, { type: "email", value: email, onChange: setEmail, placeholder: "you@example.com", autoComplete: "email", radius, disabled: busy !== null })
+        ] }),
+        /* @__PURE__ */ jsxs6("div", { children: [
+          /* @__PURE__ */ jsx7(Label, { children: "Password" }),
+          /* @__PURE__ */ jsx7(Input, { type: "password", value: password, onChange: setPassword, placeholder: "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022", autoComplete: "current-password", radius, disabled: busy !== null }),
+          /* @__PURE__ */ jsx7("div", { style: { marginTop: 6 }, children: /* @__PURE__ */ jsx7("a", { href: "/reset-password", className: "nomad-textlink", style: { fontSize: "12px", color: "#666666", textDecoration: "none" }, children: "Forgot password?" }) })
+        ] }),
+        /* @__PURE__ */ jsx7(Button, { type: "submit", variant: "primary", radius, primary, disabled: busy !== null, children: busy === "email" ? "Signing in\u2026" : "Continue" })
       ] }),
-      /* @__PURE__ */ jsxs6("div", { children: [
-        /* @__PURE__ */ jsx7(Label, { children: "Password" }),
-        /* @__PURE__ */ jsx7(Input, { type: "password", value: password, onChange: setPassword, placeholder: "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022", autoComplete: "current-password", radius, disabled: busy !== null }),
-        /* @__PURE__ */ jsx7("div", { style: { marginTop: 6 }, children: /* @__PURE__ */ jsx7("a", { href: "/reset-password", style: { fontSize: "12px", color: "#71717a", textDecoration: "underline" }, children: "Forgot password?" }) })
-      ] }),
-      /* @__PURE__ */ jsx7(Button, { type: "submit", variant: "primary", radius, primary, disabled: busy !== null, children: busy === "email" ? "Signing in\u2026" : "Continue" })
-    ] }),
+      methods.magicLinks && /* @__PURE__ */ jsx7(MagicLinkInlineLink, { client, email })
+    ] }) : methods.magicLinks && /* @__PURE__ */ jsx7(MagicLinkSection, { client, primary, radius }),
     /* @__PURE__ */ jsx7(ErrorText, { children: formError }),
     /* @__PURE__ */ jsxs6(Footer, { children: [
       "Don't have an account? ",
@@ -1207,10 +1337,10 @@ function NomadSignIn({
 }
 
 // src/react/sign-up.tsx
-import { useState as useState10 } from "react";
-import { jsx as jsx8, jsxs as jsxs7 } from "react/jsx-runtime";
-var stack5 = { display: "flex", flexDirection: "column", gap: "14px" };
-var fieldGap2 = { display: "flex", flexDirection: "column", gap: "12px" };
+import { useEffect as useEffect6, useState as useState10 } from "react";
+import { Fragment as Fragment4, jsx as jsx8, jsxs as jsxs7 } from "react/jsx-runtime";
+var stack5 = { display: "flex", flexDirection: "column", gap: "12px" };
+var fieldGap2 = { display: "flex", flexDirection: "column", gap: "8px" };
 function NomadSignUp({
   projectId,
   baseUrl,
@@ -1219,9 +1349,22 @@ function NomadSignUp({
   appearance
 }) {
   const override = { projectId, baseUrl };
-  const { client, error: clientError } = useNomadClient(override);
+  const {
+    client,
+    projectId: resolvedProjectId,
+    baseUrl: resolvedBaseUrl,
+    error: clientError
+  } = useNomadClient(override);
   const { methods, projectName, loading, error: configError } = useNomadConfig(override);
   const { primary, radius } = resolveAppearance(appearance);
+  useEffect6(() => {
+    if (resolvedProjectId)
+      trackClientEvent({
+        projectId: resolvedProjectId,
+        baseUrl: resolvedBaseUrl,
+        type: "signup_viewed"
+      });
+  }, [resolvedProjectId, resolvedBaseUrl]);
   const [name, setName] = useState10("");
   const [email, setEmail] = useState10("");
   const [password, setPassword] = useState10("");
@@ -1260,39 +1403,40 @@ function NomadSignUp({
       "."
     ] }),
     showOAuth && /* @__PURE__ */ jsxs7("div", { style: fieldGap2, children: [
-      methods.github && /* @__PURE__ */ jsxs7(Button, { variant: "dark", radius, primary, disabled: busy !== null, onClick: () => {
-        setBusy("github");
-        client?.auth.signInWithGitHub();
-      }, children: [
-        /* @__PURE__ */ jsx8(GitHubIcon, {}),
-        " Continue with GitHub"
-      ] }),
       methods.google && /* @__PURE__ */ jsxs7(Button, { variant: "outline", radius, primary, disabled: busy !== null, onClick: () => {
         setBusy("google");
         client?.auth.signInWithGoogle();
       }, children: [
         /* @__PURE__ */ jsx8(GoogleIcon, {}),
         " Continue with Google"
+      ] }),
+      methods.github && /* @__PURE__ */ jsxs7(Button, { variant: "outline", radius, primary, disabled: busy !== null, onClick: () => {
+        setBusy("github");
+        client?.auth.signInWithGitHub();
+      }, children: [
+        /* @__PURE__ */ jsx8(GitHubIcon, {}),
+        " Continue with GitHub"
       ] })
     ] }),
-    showOAuth && (methods.magicLinks || methods.emailPassword) && /* @__PURE__ */ jsx8(Separator, {}),
-    methods.magicLinks && /* @__PURE__ */ jsx8(MagicLinkSection, { client, primary, radius }),
-    methods.magicLinks && methods.emailPassword && /* @__PURE__ */ jsx8(Separator, {}),
-    methods.emailPassword && /* @__PURE__ */ jsxs7("form", { onSubmit, style: stack5, children: [
-      /* @__PURE__ */ jsxs7("div", { children: [
-        /* @__PURE__ */ jsx8(Label, { children: "Name (optional)" }),
-        /* @__PURE__ */ jsx8(Input, { type: "text", value: name, onChange: setName, placeholder: "Your name", autoComplete: "name", radius, disabled: busy !== null })
+    showOAuth && (methods.emailPassword || methods.magicLinks) && /* @__PURE__ */ jsx8(Separator, {}),
+    methods.emailPassword ? /* @__PURE__ */ jsxs7(Fragment4, { children: [
+      /* @__PURE__ */ jsxs7("form", { onSubmit, style: stack5, children: [
+        /* @__PURE__ */ jsxs7("div", { children: [
+          /* @__PURE__ */ jsx8(Label, { children: "Name (optional)" }),
+          /* @__PURE__ */ jsx8(Input, { type: "text", value: name, onChange: setName, placeholder: "Your name", autoComplete: "name", radius, disabled: busy !== null })
+        ] }),
+        /* @__PURE__ */ jsxs7("div", { children: [
+          /* @__PURE__ */ jsx8(Label, { children: "Email address" }),
+          /* @__PURE__ */ jsx8(Input, { type: "email", value: email, onChange: setEmail, placeholder: "you@example.com", autoComplete: "email", radius, disabled: busy !== null })
+        ] }),
+        /* @__PURE__ */ jsxs7("div", { children: [
+          /* @__PURE__ */ jsx8(Label, { children: "Password" }),
+          /* @__PURE__ */ jsx8(Input, { type: "password", value: password, onChange: setPassword, placeholder: "At least 8 characters", autoComplete: "new-password", radius, disabled: busy !== null })
+        ] }),
+        /* @__PURE__ */ jsx8(Button, { type: "submit", variant: "primary", radius, primary, disabled: busy !== null, children: busy === "email" ? "Creating account\u2026" : "Continue" })
       ] }),
-      /* @__PURE__ */ jsxs7("div", { children: [
-        /* @__PURE__ */ jsx8(Label, { children: "Email address" }),
-        /* @__PURE__ */ jsx8(Input, { type: "email", value: email, onChange: setEmail, placeholder: "you@example.com", autoComplete: "email", radius, disabled: busy !== null })
-      ] }),
-      /* @__PURE__ */ jsxs7("div", { children: [
-        /* @__PURE__ */ jsx8(Label, { children: "Password" }),
-        /* @__PURE__ */ jsx8(Input, { type: "password", value: password, onChange: setPassword, placeholder: "At least 8 characters", autoComplete: "new-password", radius, disabled: busy !== null })
-      ] }),
-      /* @__PURE__ */ jsx8(Button, { type: "submit", variant: "primary", radius, primary, disabled: busy !== null, children: busy === "email" ? "Creating account\u2026" : "Continue" })
-    ] }),
+      methods.magicLinks && /* @__PURE__ */ jsx8(MagicLinkInlineLink, { client, email })
+    ] }) : methods.magicLinks && /* @__PURE__ */ jsx8(MagicLinkSection, { client, primary, radius }),
     /* @__PURE__ */ jsx8(ErrorText, { children: formError }),
     /* @__PURE__ */ jsxs7(Footer, { children: [
       "Already have an account? ",
@@ -1303,7 +1447,7 @@ function NomadSignUp({
 }
 
 // src/react/verify-email.tsx
-import { useEffect as useEffect5, useState as useState11 } from "react";
+import { useEffect as useEffect7, useState as useState11 } from "react";
 import { jsx as jsx9, jsxs as jsxs8 } from "react/jsx-runtime";
 function NomadVerifyEmail({
   projectId,
@@ -1317,7 +1461,7 @@ function NomadVerifyEmail({
   const [checking, setChecking] = useState11(true);
   const [resending, setResending] = useState11(false);
   const [message, setMessage] = useState11("");
-  useEffect5(() => {
+  useEffect7(() => {
     if (!client) {
       setChecking(false);
       return;
@@ -1373,24 +1517,26 @@ function NomadVerifyEmail({
     window.location.href = "/sign-in";
   }
   return /* @__PURE__ */ jsx9(Screen, { children: /* @__PURE__ */ jsxs8(Card, { radius, children: [
+    /* @__PURE__ */ jsx9(BrandMark, {}),
     /* @__PURE__ */ jsx9(Title, { children: "Verify your email" }),
-    /* @__PURE__ */ jsxs8("p", { style: { textAlign: "center", color: "#52525b", fontSize: "14px", lineHeight: 1.6, margin: "0 0 24px" }, children: [
+    /* @__PURE__ */ jsxs8(Subtitle, { children: [
       "We sent a verification link to ",
-      /* @__PURE__ */ jsx9("strong", { children: email }),
+      /* @__PURE__ */ jsx9("strong", { style: { color: C.fg }, children: email }),
       ". Click the link in the email to access your account."
     ] }),
     /* @__PURE__ */ jsx9(Button, { variant: "primary", primary, radius, disabled: resending, onClick: resend, children: resending ? "Sending\u2026" : "Resend verification email" }),
-    message && /* @__PURE__ */ jsx9("p", { style: { textAlign: "center", fontSize: "13px", color: "#71717a", marginTop: "12px" }, children: message }),
-    /* @__PURE__ */ jsxs8("p", { style: { textAlign: "center", fontSize: "13px", color: "#a1a1aa", marginTop: "24px" }, children: [
+    message && /* @__PURE__ */ jsx9("p", { style: { textAlign: "center", fontSize: "13px", color: C.muted, marginTop: "12px" }, children: message }),
+    /* @__PURE__ */ jsxs8("p", { style: { textAlign: "center", fontSize: "13px", color: C.muted, marginTop: "24px" }, children: [
       "Wrong email?",
       " ",
-      /* @__PURE__ */ jsx9("span", { onClick: signOut, style: { color: "#18181b", textDecoration: "underline", cursor: "pointer" }, children: "Sign out" })
-    ] })
+      /* @__PURE__ */ jsx9("span", { onClick: signOut, className: "nomad-textlink", style: { color: C.fg, cursor: "pointer" }, children: "Sign out" })
+    ] }),
+    /* @__PURE__ */ jsx9(SecuredByNomad, {})
   ] }) });
 }
 
 // src/react/oauth-callback.tsx
-import { useEffect as useEffect6, useState as useState12 } from "react";
+import { useEffect as useEffect8, useState as useState12 } from "react";
 import { jsx as jsx10 } from "react/jsx-runtime";
 function NomadOAuthCallback({
   projectId,
@@ -1400,7 +1546,7 @@ function NomadOAuthCallback({
   const { client, error: clientError } = useNomadClient({ projectId, baseUrl });
   const [status, setStatus] = useState12("loading");
   const [errorMsg, setErrorMsg] = useState12("");
-  useEffect6(() => {
+  useEffect8(() => {
     if (!client) return;
     void (async () => {
       try {
@@ -1437,7 +1583,7 @@ function NomadOAuthCallback({
 }
 
 // src/react/pricing.tsx
-import { useEffect as useEffect7, useState as useState13 } from "react";
+import { useEffect as useEffect9, useState as useState13 } from "react";
 import { jsx as jsx11, jsxs as jsxs9 } from "react/jsx-runtime";
 var font4 = "system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 function money(cents, currency) {
@@ -1470,7 +1616,11 @@ function NomadPricing({
   const [comingSoon, setComingSoon] = useState13(false);
   const [busyId, setBusyId] = useState13(null);
   const [notice, setNotice] = useState13(null);
-  useEffect7(() => {
+  useEffect9(() => {
+    if (projectId)
+      trackClientEvent({ projectId, baseUrl, type: "pricing_viewed" });
+  }, [projectId, baseUrl]);
+  useEffect9(() => {
     if (!projectId) {
       setError(clientError ?? "Missing projectId");
       return;
@@ -1482,6 +1632,13 @@ function NomadPricing({
     };
   }, [projectId, baseUrl, clientError]);
   async function select(plan) {
+    if (projectId)
+      trackClientEvent({
+        projectId,
+        baseUrl,
+        type: "plan_selected",
+        metadata: { planId: plan.id }
+      });
     if (onPlanSelect) {
       onPlanSelect(plan);
       return;
@@ -1684,55 +1841,44 @@ function NomadPricing({
 }
 
 // src/react/preview-banner.tsx
-import { useState as useState14 } from "react";
-import { Fragment as Fragment2, jsx as jsx12, jsxs as jsxs10 } from "react/jsx-runtime";
+import { useEffect as useEffect10, useRef, useState as useState14 } from "react";
+import { jsx as jsx12, jsxs as jsxs10 } from "react/jsx-runtime";
 function NomadPreviewBanner({
   projectId: projectIdProp,
   baseUrl: baseUrlProp,
   forceVisible,
+  autoLogin = true,
   appearance
 } = {}) {
   const [dismissed, setDismissed] = useState14(false);
-  const [loading, setLoading] = useState14(false);
   const [error, setError] = useState14(null);
+  const autoRef = useRef(false);
   const override = projectIdProp || baseUrlProp ? { projectId: projectIdProp, baseUrl: baseUrlProp } : void 0;
-  const { user, signOut } = useNomadAuth(override);
+  const { user, loading, signOut } = useNomadAuth(override);
   const { projectId, baseUrl } = useNomadClient(override);
-  const visible = forceVisible || isPreviewMode();
-  if (!visible || dismissed) return null;
+  const previewMode = forceVisible || isPreviewMode();
+  useEffect10(() => {
+    if (!previewMode || !autoLogin) return;
+    if (!projectId) return;
+    if (loading || user) return;
+    if (hasNomadToken()) return;
+    if (autoRef.current) return;
+    autoRef.current = true;
+    skipLoginAsTestUser({ projectId, baseUrl }).catch((e) => {
+      autoRef.current = false;
+      setError(e instanceof Error ? e.message : "Test login failed");
+    });
+  }, [previewMode, autoLogin, projectId, baseUrl, loading, user]);
+  if (!previewMode || dismissed) return null;
   const productionUrl = getProductionUrl();
   const isTestUser = user?.isPreviewTestUser === true;
   const bg = appearance?.background ?? "#111111";
   const text = appearance?.textColor ?? "#fafafa";
-  const accent = appearance?.accentColor ?? "#ffffff";
-  async function handleSkip() {
-    if (!projectId) {
-      setError("No projectId configured");
-      return;
-    }
-    setLoading(true);
-    setError(null);
-    try {
-      await skipLoginAsTestUser({ projectId, baseUrl });
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Skip login failed");
-      setLoading(false);
-    }
-  }
   async function handleSignOut() {
     await signOut();
     if (typeof window !== "undefined") window.location.reload();
   }
-  const btn = (extra) => ({
-    border: "none",
-    borderRadius: 6,
-    padding: "6px 12px",
-    fontSize: 12,
-    fontWeight: 600,
-    cursor: "pointer",
-    minHeight: 32,
-    ...extra
-  });
+  const status = error ? error : isTestUser ? "Browsing as test account" : "Signing in as test account\u2026";
   return /* @__PURE__ */ jsxs10(
     "div",
     {
@@ -1756,40 +1902,31 @@ function NomadPreviewBanner({
         /* @__PURE__ */ jsxs10("div", { style: { display: "flex", alignItems: "center", gap: 8, minWidth: 0 }, children: [
           /* @__PURE__ */ jsx12("span", { style: { fontSize: 14 }, children: "\u{1F527}" }),
           /* @__PURE__ */ jsx12("strong", { children: "Preview Mode" }),
-          /* @__PURE__ */ jsx12("span", { style: { opacity: 0.55 }, children: "\u2014 staging environment" })
+          /* @__PURE__ */ jsxs10("span", { style: { opacity: 0.6 }, children: [
+            "\u2014 ",
+            status
+          ] })
         ] }),
         /* @__PURE__ */ jsxs10("div", { style: { display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }, children: [
-          !isTestUser && !user && /* @__PURE__ */ jsx12(
+          isTestUser && /* @__PURE__ */ jsx12(
             "button",
             {
               type: "button",
-              onClick: handleSkip,
-              disabled: loading,
-              style: btn({
-                background: accent,
-                color: "#000",
-                opacity: loading ? 0.7 : 1,
-                cursor: loading ? "wait" : "pointer"
-              }),
-              children: loading ? "Logging in\u2026" : "\u2728 Skip login as test user"
+              onClick: handleSignOut,
+              style: {
+                background: "transparent",
+                color: text,
+                border: `1px solid ${text}33`,
+                borderRadius: 6,
+                padding: "6px 12px",
+                fontSize: 12,
+                fontWeight: 600,
+                cursor: "pointer",
+                minHeight: 32
+              },
+              children: "Sign out test user"
             }
           ),
-          isTestUser && /* @__PURE__ */ jsxs10(Fragment2, { children: [
-            /* @__PURE__ */ jsx12("span", { style: { opacity: 0.7, fontSize: 12 }, children: "Logged in as test user" }),
-            /* @__PURE__ */ jsx12(
-              "button",
-              {
-                type: "button",
-                onClick: handleSignOut,
-                style: btn({
-                  background: "transparent",
-                  color: text,
-                  border: `1px solid ${text}33`
-                }),
-                children: "Sign out test user"
-              }
-            )
-          ] }),
           productionUrl && /* @__PURE__ */ jsx12(
             "a",
             {
@@ -1813,19 +1950,20 @@ function NomadPreviewBanner({
               type: "button",
               onClick: () => setDismissed(true),
               "aria-label": "Dismiss preview banner",
-              style: btn({
+              style: {
                 background: "transparent",
                 color: text,
+                border: "none",
+                cursor: "pointer",
                 opacity: 0.5,
-                fontWeight: 400,
                 fontSize: 14,
-                padding: "0 6px"
-              }),
+                padding: "0 6px",
+                minHeight: 32
+              },
               children: "\u2715"
             }
           )
-        ] }),
-        error && /* @__PURE__ */ jsx12("div", { style: { width: "100%", color: "#f87171", fontSize: 12, marginTop: 2 }, children: error })
+        ] })
       ]
     }
   );
